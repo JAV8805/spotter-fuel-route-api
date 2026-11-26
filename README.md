@@ -4,7 +4,7 @@ A Django REST API that takes a start and finish location in the USA and returns 
 
 - **One external call per trip.** Locations are geocoded offline and routes are cached, so a request makes at most one call to the routing API, and repeat requests (including the map view) make none.
 - **Fast.** Station matching and optimization take about 25 ms for a coast-to-coast route in local benchmarks (35k route points, 6.6k stations). End-to-end latency is dominated by the single routing call.
-- **Free services only.** Routing: [OSRM](https://project-osrm.org/) public server (no API key). Map: Leaflet + OpenStreetMap tiles.
+- **Free services only.** Routing: [OSRM](https://project-osrm.org/) public server (no API key). Map: Leaflet with CARTO basemap tiles (OpenStreetMap data, no API key).
 
 ## Stack
 
@@ -145,4 +145,4 @@ data/                       Fuel prices CSV and US cities dataset
 
 - Fuel prices: provided by the assessment (`data/fuel-prices-for-be-assessment.csv`).
 - US city coordinates: [kelvins/US-Cities-Database](https://github.com/kelvins/US-Cities-Database).
-- Routing: OSRM. Map tiles: © OpenStreetMap contributors.
+- Routing: OSRM. Map tiles: © CARTO, map data © OpenStreetMap contributors.

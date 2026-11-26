@@ -68,6 +68,7 @@ class RoutePlanApiTests(TestCase):
         map_resp = self.client.get("/api/route/map/", params)
         self.assertEqual(map_resp.status_code, 200)
         self.assertContains(map_resp, "plan-data")
+        self.assertContains(map_resp, "basemaps.cartocdn.com")  # OSM tile servers reject localhost apps
         self.assertEqual(self.route_mock.call_count, 1)
 
     def test_unknown_location_returns_400(self):
