@@ -1,0 +1,50 @@
+{
+  "info": {
+    "name": "Fuel Route Planner API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [{ "key": "baseUrl", "value": "http://127.0.0.1:8000" }],
+  "item": [
+    {
+      "name": "Plan route (POST) - Chicago to Houston",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/route/",
+        "body": { "mode": "raw", "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Houston, TX\"\n}" }
+      }
+    },
+    {
+      "name": "Plan route (POST) - New York to Los Angeles",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/route/",
+        "body": { "mode": "raw", "raw": "{\n  \"start\": \"New York, NY\",\n  \"finish\": \"Los Angeles, CA\"\n}" }
+      }
+    },
+    {
+      "name": "Plan route (GET) - coordinates",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/route/?start=47.6062,-122.3321&finish=25.7617,-80.1918"
+      }
+    },
+    {
+      "name": "Route map (HTML)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/route/map/?start=New York, NY&finish=Los Angeles, CA"
+      }
+    },
+    {
+      "name": "Error - location outside USA",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/route/",
+        "body": { "mode": "raw", "raw": "{\n  \"start\": \"Chicago, IL\",\n  \"finish\": \"Toronto, ON\"\n}" }
+      }
+    }
+  ]
+}

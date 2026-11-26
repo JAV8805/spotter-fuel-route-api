@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fuel Route Map</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    #map { position: absolute; inset: 0; }
+    .panel { position: absolute; top: 12px; right: 12px; z-index: 1000; background: #fff; padding: 12px 14px;
+             border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,.2); max-width: 320px; font-size: 14px; }
+    .panel h1 { font-size: 16px; margin: 0 0 6px; }
+    .panel ol { padding-left: 18px; margin: 6px 0 0; max-height: 40vh; overflow: auto; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+{% if error %}
+  <div class="panel"><h1>Could not plan route</h1><p class="error">{{ error }}</p></div>
+{% else %}
+  <div id="map"></div>
+  <div class="panel" id="panel"></div>
+  {{ plan|json_script:"plan-data" }}
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    const plan = JSON.parse(document.getElementById("plan-data").textContent);
+    const map = L.map("map");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 18, attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+
+    const line = L.geoJSON(plan.route, { style: { color: "#1f6feb", weight: 4 } }).addTo(map);
+    map.fitBounds(line.getBounds(), { padding: [30, 30] });
+
+    L.marker([plan.start.lat, plan.start.lon]).addTo(map).bindPopup("<b>Start</b><br>" + plan.start.name);
+    L.marker([plan.finish.lat, plan.finish.lon]).addTo(map).bindPopup("<b>Finish</b><br>" + plan.finish.name);
+
+    const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    plan.fuel_stops.forEach(s => {
+      L.circleMarker([s.lat, s.lon], { radius: 8, color: "#d97706", fillColor: "#f59e0b", fillOpacity: .9 })
+        .addTo(map)
+        .bindPopup(`<b>Stop ${s.stop}: ${esc(s.name)}</b><br>${esc(s.city)}, ${esc(s.state)}<br>
+                    Mile ${s.mile_marker} &middot; $${s.price_per_gallon}/gal<br>
+                    ${s.gallons} gal &middot; $${s.cost.toFixed(2)}`);
+    });
+
+    const sm = plan.summary;
+    document.getElementById("panel").innerHTML = `
+      <h1>${esc(plan.start.name)} &rarr; ${esc(plan.finish.name)}</h1>
+      <div>${sm.distance_miles} mi &middot; ${sm.duration_hours} h &middot; ${sm.fuel_stops} fuel stop(s)</div>
+      <div><b>Total fuel cost: $${sm.total_fuel_cost.toFixed(2)}</b> (${sm.total_gallons} gal)</div>
+      <ol>${plan.fuel_stops.map(s => `<li>${esc(s.name)}, ${esc(s.city)} ${esc(s.state)} &mdash; $${s.price_per_gallon}</li>`).join("")}</ol>`;
+  </script>
+{% endif %}
+</body>
+</html>
